@@ -1,0 +1,82 @@
+/* =========== RESPONSIVO =========== */
+@media (max-width: 900px) {
+  .header {
+    height: 55vw;
+    min-height: 220px;
+  }
+
+  .header-overlay h1 {
+    font-size: 1.9rem;
+  }
+
+  .item-card {
+    flex-wrap: wrap;
+    padding: 14px;
+  }
+
+  .item-emoji {
+    font-size: 2rem;
+    min-width: 40px;
+  }
+
+  .item-imagem {
+    width: 72px;
+    height: 72px;
+  }
+
+  .item-info {
+    min-width: 140px;
+  }
+
+  .item-subtotal {
+    width: 100%;
+    text-align: right;
+    padding-top: 6px;
+    border-top: 1px solid #f0f0f0;
+  }
+
+  .resumo-section {
+    padding: 20px 16px;
+  }
+
+  .titulo-secao {
+    font-size: 1.35rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .form-group-opcao,
+  .mesa-botoes {
+    flex-direction: column;
+  }
+
+  .form-group-pagamento {
+    grid-template-columns: 1fr;
+  }
+
+  .opcao-radio,
+  .btn-mesa {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .pix-conteudo {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pix-qrcode-box {
+    width: min(100%, 220px);
+    margin: 0 auto;
+  }
+
+  .pix-qrcode-img {
+    max-height: 280px;
+  }
+}
+
+@media (max-width: 400px) {
+  .pix-qrcode-box {
+    width: min(100%, 185px);
+  }
+}

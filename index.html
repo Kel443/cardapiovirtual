@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="Estilo/Style.css">
+  <link rel="stylesheet" href="Estilo/Mobile.css">
+  <link rel="icon" type="image/png" href="Imagens/Camarão Dourado no Pôr do Sol.png">
+  <title>Acarajé do Eder - Cardápio Virtual</title>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <img class="imagemheadr" src="Imagens/Promoção Tropical de Acarajé.png" alt="Acarajé do Eder">
+    <div class="header-overlay">
+      <p class="header-sub">Venha saborear nosso Acarajé!</p>
+      <p class="header-info">Saída p/ Hidrolândia, em frente à ACCU · Rua 4 - Lot. São Francisco · Uibaí - BA</p>
+      <p class="header-info"> Estamos abertos a partir das 18:00hs</p>
+    </div>
+  </header>
+
+  <!-- CARDÁPIO -->
+  <main class="container">
+    <section class="cardapio-section">
+      <h2 class="titulo-secao">Cardápio - Escolha seu Acarajé</h2>
+
+      <div class="aviso-entrega" role="note">
+        <strong>Atenção:</strong> Não fazemos entrega. Atendimento apenas para consumo no local ou retirada no balcão.
+      </div>
+
+      <div class="itens-grid">
+
+        <!-- Item 1 -->
+        <div class="item-card">
+          <div class="item-imagem">
+            <img src="Imagens/Acarajé sem camarão.jpeg" alt="Acarajé sem camarão" loading="lazy">
+          </div>
+          <div class="item-info">
+            <h3>Acarajé s/ Camarão</h3>
+            <p class="item-desc">Acarajé tradicional sem camarão</p>
+            <span class="item-preco">R$ 8,00</span>
+          </div>
+          <div class="item-controles">
+            <button type="button" class="btn-menos" aria-label="Diminuir quantidade"
+              onclick="alterarQtd(this, -1)">−</button>
+            <span class="qtd">0</span>
+            <button type="button" class="btn-mais" aria-label="Aumentar quantidade"
+              onclick="alterarQtd(this, 1)">+</button>
+          </div>
+          <span class="item-subtotal" data-preco="8.00">R$ 0,00</span>
+        </div>
+
+        <!-- Item 2 -->
+        <div class="item-card">
+          <div class="item-imagem">
+            <img src="Imagens/Acarajé com camarão.jpg" alt="Acarajé com camarão" loading="lazy">
+          </div>
+          <div class="item-info">
+            <h3>Acarajé c/ Camarão</h3>
+            <p class="item-desc">Acarajé recheado com camarão</p>
+            <span class="item-preco">R$ 10,00</span>
+          </div>
+          <div class="item-controles">
+            <button type="button" class="btn-menos" aria-label="Diminuir quantidade"
+              onclick="alterarQtd(this, -1)">−</button>
+            <span class="qtd">0</span>
+            <button type="button" class="btn-mais" aria-label="Aumentar quantidade"
+              onclick="alterarQtd(this, 1)">+</button>
+          </div>
+          <span class="item-subtotal" data-preco="10.00">R$ 0,00</span>
+        </div>
+
+        <!-- Item 3 -->
+        <div class="item-card">
+          <div class="item-imagem">
+            <img src="Imagens/Acarajé no prato sem camarão.jpeg" alt="Acarajé no prato sem camarão" loading="lazy">
+          </div>
+          <div class="item-info">
+            <h3>Acarajé s/ Camarão no Prato</h3>
+            <p class="item-desc">Servido no prato, sem camarão</p>
+            <span class="item-preco">R$ 9,00</span>
+          </div>
+          <div class="item-controles">
+            <button type="button" class="btn-menos" aria-label="Diminuir quantidade"
+              onclick="alterarQtd(this, -1)">−</button>
+            <span class="qtd">0</span>
+            <button type="button" class="btn-mais" aria-label="Aumentar quantidade"
+              onclick="alterarQtd(this, 1)">+</button>
+          </div>
+          <span class="item-subtotal" data-preco="9.00">R$ 0,00</span>
+        </div>
+
+        <!-- Item 4 -->
+        <div class="item-card destaque">
+          <div class="item-imagem">
+            <img src="Imagens/Acarajé no prato com camarão.jpeg" alt="Acarajé no prato com camarão" loading="lazy">
+          </div>
+          <div class="item-info">
+            <h3>Acarajé c/ Camarão no Prato</h3>
+            <p class="item-desc">Servido no prato com camarão · Mais pedido!</p>
+            <span class="item-preco">R$ 12,00</span>
+          </div>
+          <div class="item-controles">
+            <button type="button" class="btn-menos" aria-label="Diminuir quantidade"
+              onclick="alterarQtd(this, -1)">−</button>
+            <span class="qtd">0</span>
+            <button type="button" class="btn-mais" aria-label="Aumentar quantidade"
+              onclick="alterarQtd(this, 1)">+</button>
+          </div>
+          <span class="item-subtotal" data-preco="12.00">R$ 0,00</span>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- RESUMO DO PEDIDO -->
+    <section class="resumo-section" id="resumo">
+      <h2 class="titulo-secao">Resumo do Pedido</h2>
+
+      <div class="resumo-box">
+        <div id="resumo-itens">
+          <p class="resumo-vazio">Nenhum item selecionado ainda...</p>
+        </div>
+        <div class="resumo-atendimento" id="resumo-atendimento" hidden></div>
+        <div class="resumo-pagamento" id="resumo-pagamento" hidden></div>
+        <div class="resumo-total">
+          <span>Total:</span>
+          <strong id="total-geral">R$ 0,00</strong>
+        </div>
+      </div>
+
+      <!-- DADOS DO CLIENTE -->
+      <div class="dados-cliente">
+        <h3>Seus Dados</h3>
+        <div class="form-group">
+          <label for="nome">Nome completo *</label>
+          <input type="text" id="nome" placeholder="Seu nome" required>
+        </div>
+
+        <div class="form-group">
+          <span class="campo-titulo">Como deseja receber o pedido? *</span>
+          <p class="campo-ajuda aviso-entrega-campo">Não fazemos entrega — escolha consumir no local ou retirar no balcão.</p>
+          <div class="form-group-opcao" role="radiogroup" aria-label="Tipo de atendimento">
+            <label class="opcao-radio" for="ConsumirLocal">
+              <input class="form-check-input" type="radio" name="tipo_entrega" id="ConsumirLocal"
+                value="Consumir no local" checked>
+              <span class="form-label">Consumir no local</span>
+            </label>
+            <label class="opcao-radio" for="Retirada">
+              <input class="form-check-input" type="radio" name="tipo_entrega" id="Retirada" value="Retirar no balcão">
+              <span class="form-label">Retirar no balcão</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group mesa-section" id="secao-mesa">
+          <span class="campo-titulo">Você está em uma mesa? *</span>
+          <p class="campo-ajuda">Informe para que o garçom possa entregar o pedido até você.</p>
+          <div class="mesa-botoes" role="group" aria-label="Tem mesa?">
+            <button type="button" class="btn-mesa" id="btn-mesa-sim" data-tem-mesa="sim" aria-pressed="false">
+              Sim, tenho mesa
+            </button>
+            <button type="button" class="btn-mesa" id="btn-mesa-nao" data-tem-mesa="nao" aria-pressed="false">
+              Não tenho mesa
+            </button>
+          </div>
+
+          <div class="campo-numero-mesa" id="campo-numero-mesa" hidden>
+            <label for="numero-mesa">Número da mesa *</label>
+            <input type="number" id="numero-mesa" min="1" max="999" inputmode="numeric" placeholder="Ex: 5">
+            <small class="mesa-dica">O garçom entregará o pedido nesta mesa.</small>
+          </div>
+        </div>
+        <div class="form-group">
+          <span class="campo-titulo">Forma de pagamento *</span>
+          <div class="form-group-opcao form-group-pagamento" role="radiogroup" aria-label="Forma de pagamento">
+            <label class="opcao-radio" for="pagamento-pix">
+              <input class="form-check-input" type="radio" name="forma_pagamento" id="pagamento-pix" value="Pix"
+                checked>
+              <span class="form-label">PIX</span>
+            </label>
+            <label class="opcao-radio" for="pagamento-dinheiro">
+              <input class="form-check-input" type="radio" name="forma_pagamento" id="pagamento-dinheiro"
+                value="Dinheiro">
+              <span class="form-label">Dinheiro</span>
+            </label>
+            <label class="opcao-radio" for="pagamento-credito">
+              <input class="form-check-input" type="radio" name="forma_pagamento" id="pagamento-credito"
+                value="Cartão de Crédito">
+              <span class="form-label">Cartão de Crédito</span>
+            </label>
+            <label class="opcao-radio" for="pagamento-debito">
+              <input class="form-check-input" type="radio" name="forma_pagamento" id="pagamento-debito"
+                value="Cartão de Débito">
+              <span class="form-label">Cartão de Débito</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- DETALHES DO PIX -->
+        <div class="form-group pagamento-section" id="secao-pix">
+          <span class="campo-titulo">Pagamento via PIX</span>
+          <p class="campo-ajuda">Escaneie o QR Code com o app do seu banco ou copie a chave PIX abaixo.</p>
+
+          <div class="pix-conteudo">
+            <!-- Insira no src abaixo o caminho da sua imagem do QR Code PIX -->
+            <div class="pix-qrcode-box">
+              <img src="Imagens/QR Code.jpg" alt="QR Code PIX" class="pix-qrcode-img">
+            </div>
+            <div class="pix-detalhes">
+              <p class="pix-valor" id="pix-valor-info">Valor do pedido: <strong>R$ 0,00</strong></p>
+              <span class="pix-chave-label">Chave PIX:</span>
+              <div class="pix-chave-box">
+                <code class="pix-chave-texto" id="pix-chave-texto"></code>
+              </div>
+              <button type="button" class="btn-copiar-pix" id="btn-copiar-pix">
+                Copiar chave PIX
+              </button>
+              <p class="NomePix"><span>Pessoa Física:</span> Cleriston Ferreira Batista</p>
+              <p class="pix-feedback" id="pix-feedback" role="status" aria-live="polite" hidden></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- DETALHES DO DINHEIRO -->
+        <div class="form-group pagamento-section" id="secao-dinheiro" hidden>
+          <span class="campo-titulo">Vai precisar de troco? *</span>
+          <p class="campo-ajuda">Informe se você precisa de troco para levarmos o valor certinho.</p>
+          <div class="mesa-botoes" role="group" aria-label="Precisa de troco?">
+            <button type="button" class="btn-mesa" id="btn-troco-sim" data-precisa-troco="sim" aria-pressed="false">
+              Sim, preciso de troco
+            </button>
+            <button type="button" class="btn-mesa" id="btn-troco-nao" data-precisa-troco="nao" aria-pressed="false">
+              Não preciso de troco
+            </button>
+          </div>
+
+          <div class="campo-numero-mesa" id="campo-valor-troco" hidden>
+            <label for="valor-pago-dinheiro">Quanto vai pagar em dinheiro? (R$) *</label>
+            <input type="text" id="valor-pago-dinheiro" inputmode="decimal" placeholder="Ex: 50,00">
+            <div class="troco-resultado" id="troco-resultado" aria-live="polite" hidden></div>
+          </div>
+        </div>
+
+        <!-- DETALHES DO CARTÃO -->
+        <div class="form-group pagamento-section" id="secao-cartao" hidden>
+          <span class="campo-titulo" id="cartao-titulo">Pagamento via Cartão</span>
+          <p class="aviso-cartao" role="note">
+            <strong>Aviso:</strong> O pagamento no cartão (crédito ou débito) será realizado na retirada do pedido.
+          </p>
+        </div>
+        <div class="form-group">
+          <label for="obs">Observações</label>
+          <textarea id="obs" placeholder="Alguma observação sobre o pedido?" rows="3"></textarea>
+        </div>
+      </div>
+
+      <button type="button" class="btn-enviar" onclick="enviarPedido()">
+        Enviar Pedido pelo WhatsApp
+      </button>
+
+      <p class="aviso-whats">O pedido será enviado para o WhatsApp: <strong>(74) 8139-8197</strong></p>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <p>Acarajé do Eder | Org. Eder e Elivania</p>
+    <p> 74 9 8844-1066 | 74 9 8866-2426</p>
+    <p> Rua 4 - Lot. São Francisco, Uibaí - BA</p>
+
+    <p class='copyright'>&copy; <span id="ano-atual"></span> <strong>Kel Designer</strong>. Todos os direitos
+      reservados.</p>
+  </footer>
+
+  <script src="script/Script.js"></script>
+</body>
+
+</html>
