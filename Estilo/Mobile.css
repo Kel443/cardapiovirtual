@@ -1,5 +1,9 @@
 /* =========== RESPONSIVO =========== */
 @media (max-width: 900px) {
+  body {
+    background-attachment: scroll;
+  }
+
   .header {
     height: 55vw;
     min-height: 220px;

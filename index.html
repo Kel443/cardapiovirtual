@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 
 <head>
   <meta charset="UTF-8">
@@ -116,6 +116,55 @@
       </div>
     </section>
 
+    <!-- BEBIDAS -->
+    <section class="cardapio-section" id="bebidas">
+      <h2 class="titulo-secao">Bebidas</h2>
+
+      <div class="itens-grid">
+
+        <!-- Bebida 1 -->
+        <div class="item-card">
+          <div class="item-imagem">
+            <img src="Imagens/Refrigerante Lata.jpeg" alt="Refrigerante Lata" loading="lazy">
+          </div>
+          <div class="item-info">
+            <h3>Refrigerante Lata</h3>
+            <p class="item-desc">Refrigerante em lata 350ml bem gelado</p>
+            <span class="item-preco">R$ 5,00</span>
+          </div>
+          <div class="item-controles">
+            <button type="button" class="btn-menos" aria-label="Diminuir quantidade"
+              onclick="alterarQtd(this, -1)">−</button>
+            <span class="qtd">0</span>
+            <button type="button" class="btn-mais" aria-label="Aumentar quantidade"
+              onclick="alterarQtd(this, 1)">+</button>
+          </div>
+          <span class="item-subtotal" data-preco="5.00">R$ 0,00</span>
+        </div>
+
+        <!-- Bebida 2 -->
+        <div class="item-card">
+          <div class="item-imagem">
+            <img src="Imagens/Skol Litrinho.png" alt="Skol Litrinho" loading="lazy">
+          </div>
+          <div class="item-info">
+            <h3>Skol Litrinho</h3>
+            <p class="item-desc">Cerveja Skol Pilsen litrinho bem gelada</p>
+            <span class="item-preco">R$ 5,00</span>
+          </div>
+          <div class="item-controles">
+            <button type="button" class="btn-menos" aria-label="Diminuir quantidade"
+              onclick="alterarQtd(this, -1)">−</button>
+            <span class="qtd">0</span>
+            <button type="button" class="btn-mais" aria-label="Aumentar quantidade"
+              onclick="alterarQtd(this, 1)">+</button>
+          </div>
+          <span class="item-subtotal" data-preco="5.00">R$ 0,00</span>
+        </div>
+
+      </div>
+    </section>
+
     <!-- RESUMO DO PEDIDO -->
     <section class="resumo-section" id="resumo">
       <h2 class="titulo-secao">Resumo do Pedido</h2>
@@ -141,7 +190,6 @@
         </div>
 
         <div class="form-group">
-          <span class="campo-titulo">Como deseja receber o pedido? *</span>
           <p class="campo-ajuda aviso-entrega-campo">Não fazemos entrega — escolha consumir no local ou retirar no balcão.</p>
           <div class="form-group-opcao" role="radiogroup" aria-label="Tipo de atendimento">
             <label class="opcao-radio" for="ConsumirLocal">
