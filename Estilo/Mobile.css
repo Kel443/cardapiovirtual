@@ -77,6 +77,27 @@
   .pix-qrcode-img {
     max-height: 280px;
   }
+
+  .historico-section {
+    padding: 20px 16px;
+  }
+
+  .historico-topo,
+  .historico-confirmacao,
+  .historico-card-cabecalho,
+  .historico-card-rodape {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .historico-card-acoes {
+    width: 100%;
+  }
+
+  .btn-repetir-pedido,
+  .btn-remover-historico {
+    flex: 1;
+  }
 }
 
 @media (max-width: 400px) {

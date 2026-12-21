@@ -6,6 +6,9 @@ const PIX_CONFIG = {
   chave: '85852674532' // Altere aqui caso sua chave PIX seja CPF, e-mail, aleatória ou outro telefone
 };
 
+const HISTORICO_STORAGE_KEY = 'acaraje_do_eder_historico_pedidos_v1';
+const MAX_ITENS_HISTORICO = 50;
+
 let temMesa = null; // 'sim' | 'nao' | null
 let precisaTroco = null; // 'sim' | 'nao' | null
 let pixFeedbackTimer = null;
@@ -362,7 +365,7 @@ function atualizarCalculoTroco(total, pagamento) {
 
   if (pagamento.valorPago === null || pagamento.valorPago <= 0) {
     trocoResultado.className = 'troco-resultado erro';
-    trocoResultado.textContent = 'Informe um valor válido em reais (ex: 50,00).';
+    trocoResultado.textContent = 'Informe um valor válido em reais (ex.: 50,00).';
     return;
   }
 
@@ -427,7 +430,7 @@ async function copiarChavePix() {
   if (feedback) {
     feedback.hidden = false;
     feedback.textContent = copiado
-      ? 'Chave PIX copiada! Agora cole no app do seu banco.'
+      ? 'Chave Pix copiada! Cole no aplicativo do seu banco.'
       : `Não foi possível copiar automaticamente. Copie manualmente: ${PIX_CONFIG.chave}`;
   }
 
@@ -615,7 +618,7 @@ function enviarPedido() {
 
   const pagamento = obterDetalhesPagamento(total);
   if (!pagamento.formaPagamento) {
-    exibirAvisoPedido('Por favor, selecione a forma de pagamento (PIX, Dinheiro ou Cartão).', {
+    exibirAvisoPedido('Por favor, selecione a forma de pagamento (Pix, Dinheiro ou Cartão).', {
       campoErroId: 'erro-pagamento',
       alvoFoco: document.getElementById('pagamento-pix'),
       destacarElemento: document.querySelector('[aria-label="Forma de pagamento"]')
@@ -680,8 +683,8 @@ function enviarPedido() {
   msg += `\n\n*Total: ${formatarReais(total)}*`;
 
   if (pagamento.formaPagamento === 'Pix') {
-    msg += `\n*Pagamento:* PIX`;
-    msg += `\n*Chave PIX:* ${PIX_CONFIG.chave}`;
+    msg += `\n*Pagamento:* Pix`;
+    msg += `\n*Chave Pix:* ${PIX_CONFIG.chave}`;
   } else if (pagamento.formaPagamento === 'Dinheiro') {
     msg += `\n*Pagamento:* Dinheiro`;
     if (pagamento.precisaTroco === 'nao') {
@@ -705,11 +708,280 @@ function enviarPedido() {
   const numero = '557481398197'; // 55 (Brasil) + DDD + número sem traço/espaço
   const urlWhatsApp = `https://wa.me/${numero}?text=${encodeURIComponent(msg)}`;
 
-  exibirAvisoPedido('Pedido pronto! Abrindo o WhatsApp para enviar seu pedido.', {
+  salvarPedidoNoHistorico({
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    dataHora: data.toISOString(),
+    nome,
+    tipoEntrega,
+    temMesa: tipoEntrega === 'Consumir no local' ? temMesa : null,
+    numeroMesa: tipoEntrega === 'Consumir no local' && temMesa === 'sim' ? parseInt(numeroMesa, 10) : null,
+    itens,
+    total,
+    formaPagamento: pagamento.formaPagamento,
+    precisaTroco: pagamento.formaPagamento === 'Dinheiro' ? pagamento.precisaTroco : null,
+    valorPago: pagamento.formaPagamento === 'Dinheiro' && pagamento.precisaTroco === 'sim' ? pagamento.valorPago : null,
+    troco: pagamento.formaPagamento === 'Dinheiro' && pagamento.precisaTroco === 'sim' ? pagamento.troco : null,
+    obs
+  });
+
+  exibirAvisoPedido('Pedido salvo no histórico! Abrindo o WhatsApp para enviar seu pedido.', {
     tipo: 'sucesso'
   });
 
   window.open(urlWhatsApp, '_blank');
+}
+
+/**
+ * Lê a lista de pedidos salvos no localStorage do navegador.
+ * @returns {Array<Object>}
+ */
+function carregarHistoricoCompras() {
+  try {
+    const bruto = localStorage.getItem(HISTORICO_STORAGE_KEY);
+    if (!bruto) return [];
+    const lista = JSON.parse(bruto);
+    return Array.isArray(lista) ? lista : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+/**
+ * Grava a lista de pedidos no localStorage do navegador.
+ * @param {Array<Object>} lista
+ */
+function gravarHistoricoCompras(lista) {
+  try {
+    localStorage.setItem(HISTORICO_STORAGE_KEY, JSON.stringify(lista));
+  } catch (_) {
+    // Ignora falhas de armazenamento (ex.: navegação privada ou cota excedida)
+  }
+}
+
+/**
+ * Adiciona um pedido ao início do histórico e atualiza a exibição.
+ * @param {Object} pedido
+ */
+function salvarPedidoNoHistorico(pedido) {
+  const historico = carregarHistoricoCompras();
+  historico.unshift(pedido);
+  if (historico.length > MAX_ITENS_HISTORICO) {
+    historico.length = MAX_ITENS_HISTORICO;
+  }
+  gravarHistoricoCompras(historico);
+  renderizarHistoricoCompras();
+}
+
+/**
+ * Remove um pedido específico do histórico pelo ID.
+ * @param {string} idPedido
+ */
+function removerPedidoDoHistorico(idPedido) {
+  const atualizado = carregarHistoricoCompras().filter(pedido => pedido.id !== idPedido);
+  gravarHistoricoCompras(atualizado);
+  renderizarHistoricoCompras();
+}
+
+/**
+ * Limpa todo o histórico salvo no navegador.
+ */
+function limparTodoHistorico() {
+  try {
+    localStorage.removeItem(HISTORICO_STORAGE_KEY);
+  } catch (_) {
+    // Ignora falhas de armazenamento
+  }
+  const confirmacao = document.getElementById('historico-confirmacao');
+  if (confirmacao) confirmacao.hidden = true;
+  renderizarHistoricoCompras();
+}
+
+/**
+ * Recarrega os itens de um pedido salvo no cardápio atual.
+ * @param {Object} pedido
+ */
+function repetirPedidoDoHistorico(pedido) {
+  const quantidadesPorNome = new Map();
+  if (Array.isArray(pedido.itens)) {
+    pedido.itens.forEach(item => {
+      quantidadesPorNome.set(item.nome, Number(item.qtd) || 0);
+    });
+  }
+
+  document.querySelectorAll('.item-card').forEach(card => {
+    const nomeItem = card.querySelector('.item-info h3').textContent.trim();
+    const qtdEl = card.querySelector('.qtd');
+    const subtotalEl = card.querySelector('.item-subtotal');
+    const preco = parseFloat(subtotalEl.dataset.preco) || 0;
+    const qtd = quantidadesPorNome.get(nomeItem) || 0;
+
+    qtdEl.textContent = qtd;
+    subtotalEl.textContent = formatarReais(preco * qtd);
+    card.classList.toggle('selecionado', qtd > 0);
+  });
+
+  if (pedido.nome) {
+    const inputNome = document.getElementById('nome');
+    if (inputNome && !inputNome.value.trim()) {
+      inputNome.value = pedido.nome;
+    }
+  }
+
+  atualizarResumo();
+  exibirAvisoPedido('Itens do pedido anterior carregados no carrinho!', {
+    tipo: 'sucesso'
+  });
+
+  const resumo = document.getElementById('resumo');
+  if (resumo) {
+    resumo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+/**
+ * Formata data e hora de um pedido salvo para exibição em pt-BR.
+ * @param {string} isoString
+ * @returns {string}
+ */
+function formatarDataHistorico(isoString) {
+  const data = new Date(isoString);
+  if (Number.isNaN(data.getTime())) return '';
+  return data.toLocaleString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+
+/**
+ * Renderiza os pedidos salvos na seção de Histórico de Compras.
+ */
+function renderizarHistoricoCompras() {
+  const listaEl = document.getElementById('historico-lista');
+  const btnLimpar = document.getElementById('btn-limpar-historico');
+  const confirmacao = document.getElementById('historico-confirmacao');
+  if (!listaEl) return;
+
+  const historico = carregarHistoricoCompras();
+
+  if (btnLimpar) {
+    btnLimpar.hidden = historico.length === 0;
+  }
+  if (confirmacao && historico.length === 0) {
+    confirmacao.hidden = true;
+  }
+
+  listaEl.innerHTML = '';
+
+  if (historico.length === 0) {
+    const vazio = document.createElement('p');
+    vazio.className = 'resumo-vazio';
+    vazio.textContent = 'Nenhuma compra registrada neste navegador ainda.';
+    listaEl.appendChild(vazio);
+    return;
+  }
+
+  historico.forEach(pedido => {
+    const card = document.createElement('article');
+    card.className = 'historico-card';
+
+    const cabecalho = document.createElement('div');
+    cabecalho.className = 'historico-card-cabecalho';
+
+    const titulo = document.createElement('span');
+    titulo.className = 'historico-card-titulo';
+    titulo.textContent = pedido.nome || 'Cliente';
+
+    const dataSpan = document.createElement('span');
+    dataSpan.className = 'historico-card-data';
+    dataSpan.textContent = formatarDataHistorico(pedido.dataHora);
+
+    cabecalho.appendChild(titulo);
+    cabecalho.appendChild(dataSpan);
+    card.appendChild(cabecalho);
+
+    const ul = document.createElement('ul');
+    ul.className = 'historico-card-itens';
+    (pedido.itens || []).forEach(item => {
+      const li = document.createElement('li');
+      const nomeSpan = document.createElement('span');
+      nomeSpan.textContent = `${item.qtd}× ${item.nome}`;
+      const valorSpan = document.createElement('span');
+      valorSpan.textContent = formatarReais(Number(item.subtotal) || 0);
+      li.appendChild(nomeSpan);
+      li.appendChild(valorSpan);
+      ul.appendChild(li);
+    });
+    card.appendChild(ul);
+
+    const meta = document.createElement('p');
+    meta.className = 'historico-card-meta';
+    const partesMeta = [];
+    if (pedido.tipoEntrega) {
+      let textoAtendimento = pedido.tipoEntrega;
+      if (pedido.tipoEntrega === 'Consumir no local') {
+        if (pedido.temMesa === 'sim' && pedido.numeroMesa) {
+          textoAtendimento += ` (Mesa Nº ${pedido.numeroMesa})`;
+        } else if (pedido.temMesa === 'nao') {
+          textoAtendimento += ' (Sem mesa)';
+        }
+      }
+      partesMeta.push(textoAtendimento);
+    }
+    if (pedido.formaPagamento) {
+      let textoPag = pedido.formaPagamento;
+      if (pedido.formaPagamento === 'Dinheiro') {
+        if (pedido.precisaTroco === 'nao') {
+          textoPag += ' (sem troco)';
+        } else if (pedido.precisaTroco === 'sim' && pedido.troco != null) {
+          textoPag += ` (troco: ${formatarReais(Number(pedido.troco) || 0)})`;
+        }
+      }
+      partesMeta.push(textoPag);
+    }
+    meta.textContent = partesMeta.join(' · ');
+    card.appendChild(meta);
+
+    if (pedido.obs) {
+      const obsEl = document.createElement('p');
+      obsEl.className = 'historico-card-meta';
+      obsEl.textContent = `Obs: ${pedido.obs}`;
+      card.appendChild(obsEl);
+    }
+
+    const rodape = document.createElement('div');
+    rodape.className = 'historico-card-rodape';
+
+    const totalEl = document.createElement('span');
+    totalEl.className = 'historico-card-total';
+    totalEl.textContent = `Total: ${formatarReais(Number(pedido.total) || 0)}`;
+
+    const acoes = document.createElement('div');
+    acoes.className = 'historico-card-acoes';
+
+    const btnRepetir = document.createElement('button');
+    btnRepetir.type = 'button';
+    btnRepetir.className = 'btn-repetir-pedido';
+    btnRepetir.textContent = 'Repetir pedido';
+    btnRepetir.addEventListener('click', () => repetirPedidoDoHistorico(pedido));
+
+    const btnRemover = document.createElement('button');
+    btnRemover.type = 'button';
+    btnRemover.className = 'btn-remover-historico';
+    btnRemover.textContent = 'Remover';
+    btnRemover.addEventListener('click', () => removerPedidoDoHistorico(pedido.id));
+
+    acoes.appendChild(btnRepetir);
+    acoes.appendChild(btnRemover);
+
+    rodape.appendChild(totalEl);
+    rodape.appendChild(acoes);
+    card.appendChild(rodape);
+
+    listaEl.appendChild(card);
+  });
 }
 
 /**
@@ -803,8 +1075,30 @@ function inicializarCardapio() {
     elementoAno.textContent = new Date().getFullYear();
   }
 
+  const btnLimparHistorico = document.getElementById('btn-limpar-historico');
+  const confirmacaoHistorico = document.getElementById('historico-confirmacao');
+  const btnConfirmarLimpar = document.getElementById('btn-confirmar-limpar');
+  const btnCancelarLimpar = document.getElementById('btn-cancelar-limpar');
+
+  if (btnLimparHistorico && confirmacaoHistorico) {
+    btnLimparHistorico.addEventListener('click', () => {
+      confirmacaoHistorico.hidden = false;
+    });
+  }
+
+  if (btnCancelarLimpar && confirmacaoHistorico) {
+    btnCancelarLimpar.addEventListener('click', () => {
+      confirmacaoHistorico.hidden = true;
+    });
+  }
+
+  if (btnConfirmarLimpar) {
+    btnConfirmarLimpar.addEventListener('click', limparTodoHistorico);
+  }
+
   atualizarVisibilidadeMesa();
   atualizarVisibilidadePagamento();
+  renderizarHistoricoCompras();
 }
 
 document.addEventListener('DOMContentLoaded', inicializarCardapio);

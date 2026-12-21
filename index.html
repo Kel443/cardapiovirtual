@@ -18,7 +18,7 @@
     <div class="header-overlay">
       <p class="header-sub">Venha saborear nosso Acarajé!</p>
       <p class="header-info">Saída para Hidrolândia, em frente à ACCU · Rua 4 - Lot. São Francisco · Uibaí - BA</p>
-      <p class="header-info">Estamos abertos a partir das 18:00h</p>
+      <p class="header-info">Estamos abertos a partir das 18h</p>
     </div>
   </header>
 
@@ -128,7 +128,7 @@
             <img src="Imagens/Refrigerante Lata.jpeg" alt="Refrigerante Lata" loading="lazy">
           </div>
           <div class="item-info">
-            <h3>Refrigerante Lata</h3>
+            <h3>Refrigerante lata</h3>
             <p class="item-desc">Refrigerante em lata 350ml bem gelada</p>
             <span class="item-preco">R$ 5,00</span>
           </div>
@@ -148,8 +148,8 @@
             <img src="Imagens/Skol Litrinho.png" alt="Skol Litrinho" loading="lazy">
           </div>
           <div class="item-info">
-            <h3>Skol Litrinho</h3>
-            <p class="item-desc">Cerveja Skol litrinho bem gelada.Venda proibida para menores de 18 anos.</p>
+            <h3>Skol litrinho</h3>
+            <p class="item-desc">Cerveja Skol litrinho bem gelada. Venda proibida para menores de 18 anos.</p>
             <span class="item-preco">R$ 5,00</span>
           </div>
           <div class="item-controles">
@@ -209,7 +209,7 @@
 
         <div class="form-group mesa-section" id="secao-mesa">
           <span class="campo-titulo">Você está em uma mesa? *</span>
-          <p class="campo-ajuda">Informe para que o garçom possa entregar o pedido até você.</p>
+          <p class="campo-ajuda">Informe para que o garçom possa levar o pedido até você.</p>
           <div class="mesa-botoes" role="group" aria-label="Tem mesa?">
             <button type="button" class="btn-mesa" id="btn-mesa-sim" data-tem-mesa="sim" aria-pressed="false">
               Sim, tenho mesa
@@ -221,7 +221,7 @@
 
           <div class="campo-numero-mesa" id="campo-numero-mesa" hidden>
             <label for="numero-mesa">Número da mesa *</label>
-            <input type="number" id="numero-mesa" min="1" max="999" inputmode="numeric" placeholder="Ex: 5">
+            <input type="number" id="numero-mesa" min="1" max="999" inputmode="numeric" placeholder="Ex.: 5">
             <small class="mesa-dica">O garçom entregará o pedido nesta mesa.</small>
           </div>
           <p class="aviso-campo" id="erro-mesa" role="alert" hidden></p>
@@ -272,8 +272,9 @@
               <button type="button" class="btn-copiar-pix" id="btn-copiar-pix">
                 Copiar chave Pix
               </button>
-              <p class="NomePix"><span>Pessoa Física:</span> Cleriston Ferreira Batista</p>
+              <p class="NomePix"><span>Titular da conta:</span> Cleriston Ferreira Batista</p>
               <p class="pix-feedback" id="pix-feedback" role="status" aria-live="polite" hidden></p>
+              <p class="campo-ajuda">Envie o comprovante para confirmar o pedido.</p>
             </div>
           </div>
         </div>
@@ -322,6 +323,28 @@
       </button>
 
       <p class="aviso-whats">O pedido será enviado para o WhatsApp: <strong>(74) 8139-8197</strong></p>
+    </section>
+
+    <!-- HISTÓRICO DE COMPRAS -->
+    <section class="historico-section" id="historico">
+      <div class="historico-topo">
+        <h2 class="titulo-secao">Histórico de Compras</h2>
+        <button type="button" class="btn-limpar-historico" id="btn-limpar-historico" hidden>
+          Limpar histórico
+        </button>
+      </div>
+
+      <div class="historico-confirmacao" id="historico-confirmacao" role="alert" hidden>
+        <span>Deseja apagar todo o histórico salvo neste navegador?</span>
+        <div class="historico-confirmacao-acoes">
+          <button type="button" class="btn-confirmar-limpar" id="btn-confirmar-limpar">Sim, apagar</button>
+          <button type="button" class="btn-cancelar-limpar" id="btn-cancelar-limpar">Cancelar</button>
+        </div>
+      </div>
+
+      <div class="historico-lista" id="historico-lista">
+        <p class="resumo-vazio">Nenhuma compra registrada neste navegador ainda.</p>
+      </div>
     </section>
   </main>
 
