@@ -680,21 +680,21 @@ function enviarPedido() {
 
   msg += `\n*Itens do Pedido:*\n`;
   msg += listaItens;
-  msg += `\n\n*Total: ${formatarReais(total)}*`;
+  msg += `\n\n*Total: ${ formatarReais(total) }*`;
 
-  if (pagamento.formaPagamento === 'Pix') {
+  if ( pagamento.formaPagamento === 'Pix') {
     msg += `\n*Pagamento:* Pix`;
     msg += `\n*Chave Pix:* ${PIX_CONFIG.chave}`;
-  } else if (pagamento.formaPagamento === 'Dinheiro') {
+  } else if ( pagamento.formaPagamento === 'Dinheiro') {
     msg += `\n*Pagamento:* Dinheiro`;
-    if (pagamento.precisaTroco === 'nao') {
+    if ( pagamento.precisaTroco === 'nao') {
       msg += `\n*Troco:* Não precisa (valor exato)`;
     } else {
-      msg += `\n*Vai pagar com:* ${formatarReais(pagamento.valorPago)}`;
-      msg += `\n*Troco a receber:* ${formatarReais(pagamento.troco)}`;
+      msg += `\n*Vai pagar com:* ${formatarReais( pagamento.valorPago)}`;
+      msg += `\n*Troco a receber:* ${formatarReais( pagamento.troco)}`;
     }
   } else {
-    msg += `\n*Pagamento:* ${pagamento.formaPagamento} (pagar na retirada)`;
+    msg += `\n*Pagamento:* ${ pagamento.formaPagamento} (pagar na retirada)`;
   }
 
   if (obs) {
@@ -706,7 +706,7 @@ function enviarPedido() {
 
   // --- Abre WhatsApp ---
   const numero = '557481398197'; // 55 (Brasil) + DDD + número sem traço/espaço
-  const urlWhatsApp = `https://wa.me/${numero}?text=${encodeURIComponent(msg)}`;
+  const urlWhatsApp = `https://wa.me/${ numero }?text=${encodeURIComponent(msg)}`;
 
   salvarPedidoNoHistorico({
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -985,6 +985,21 @@ function renderizarHistoricoCompras() {
 }
 
 /**
+ * Desmarca todas as opções de atendimento, mesa, pagamento e troco ao carregar/recarregar.
+ */
+function limparSelecoesAoCarregar() {
+  document.querySelectorAll('input[name="tipo_entrega"], input[name="forma_pagamento"]').forEach(radio => {
+    radio.checked = false;
+  });
+
+  definirEstadoMesa(null, false);
+  definirEstadoTroco(null, false);
+  atualizarVisibilidadeMesa();
+  atualizarVisibilidadePagamento();
+  limparAvisosPedido();
+}
+
+/**
  * Inicializa os eventos da página quando o DOM estiver pronto.
  */
 function inicializarCardapio() {
@@ -1096,9 +1111,46 @@ function inicializarCardapio() {
     btnConfirmarLimpar.addEventListener('click', limparTodoHistorico);
   }
 
-  atualizarVisibilidadeMesa();
-  atualizarVisibilidadePagamento();
+  limparSelecoesAoCarregar();
   renderizarHistoricoCompras();
 }
 
 document.addEventListener('DOMContentLoaded', inicializarCardapio);
+window.addEventListener('pageshow', event => {
+  if (event.persisted) {
+    limparSelecoesAoCarregar();
+  }
+});
+
+/**
+ * Script da numeração da mesa
+ */
+(function () {
+  var mesa = new URLSearchParams(window.location.search).get('mesa');
+  if (!mesa) return;
+  var numero = parseInt(mesa, 10);
+  if (isNaN(numero) || numero < 1 || numero > 10) return;
+  function preencherMesa() {
+    var botoes = document.querySelectorAll('button, [role="button"], label, input[type="radio"]');
+    for (var i = 0; i < botoes.length; i++) {
+      var texto = (botoes[i].textContent || botoes[i].value || '').trim();
+      if (texto === 'Sim, tenho mesa') { botoes[i].click(); break; }
+    }
+    setTimeout(function () {
+      var campos = document.querySelectorAll('input');
+      for (var j = 0; j < campos.length; j++) {
+        var campo = campos[j];
+        var dica = (campo.placeholder || '') + ' ' + (campo.id || '') + ' ' + (campo.name || '');
+        if (/Ex\.:?\s*5|mesa/i.test(dica) && campo.type !== 'radio' && campo.type !== 'checkbox') {
+          campo.value = numero;
+          campo.dispatchEvent(new Event('input', { bubbles: true }));
+          campo.dispatchEvent(new Event('change', { bubbles: true }));
+          break;
+        }
+      }
+    }, 100);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { setTimeout(preencherMesa, 300); });
+  } else { setTimeout(preencherMesa, 300); }
+})();

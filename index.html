@@ -17,7 +17,7 @@
     <img class="imagemheadr" src="Imagens/Promoção Tropical de Acarajé.png" alt="Acarajé do Eder">
     <div class="header-overlay">
       <p class="header-sub">Venha saborear nosso Acarajé!</p>
-      <p class="header-info">Saída para Hidrolândia, em frente à ACCU · Rua 4 - Lot. São Francisco · Uibaí - BA</p>
+      <p class="header-info">Saída para Hidrolândia, em frente à ACCU · Rua 4 - Loteamento São Francisco · Uibaí - BA</p>
       <p class="header-info">Estamos abertos a partir das 18h</p>
     </div>
   </header>
@@ -39,7 +39,7 @@
             <img src="Imagens/Acarajé sem camarão.jpeg" alt="Acarajé sem camarão" loading="lazy">
           </div>
           <div class="item-info">
-            <h3>Acarajé sem Camarão</h3>
+            <h3>Acarajé sem camarão</h3>
             <p class="item-desc">Acarajé tradicional sem camarão</p>
             <span class="item-preco">R$ 8,00</span>
           </div>
@@ -59,7 +59,7 @@
             <img src="Imagens/Acarajé com camarão.jpg" alt="Acarajé com camarão" loading="lazy">
           </div>
           <div class="item-info">
-            <h3>Acarajé com Camarão</h3>
+            <h3>Acarajé com camarão</h3>
             <p class="item-desc">Acarajé recheado com camarão</p>
             <span class="item-preco">R$ 10,00</span>
           </div>
@@ -79,7 +79,7 @@
             <img src="Imagens/Acarajé no prato sem camarão.jpeg" alt="Acarajé no prato sem camarão" loading="lazy">
           </div>
           <div class="item-info">
-            <h3>Acarajé sem Camarão no Prato</h3>
+            <h3>Acarajé sem camarão no prato</h3>
             <p class="item-desc">Servido no prato, sem camarão</p>
             <span class="item-preco">R$ 9,00</span>
           </div>
@@ -99,7 +99,7 @@
             <img src="Imagens/Acarajé no prato com camarão.jpeg" alt="Acarajé no prato com camarão" loading="lazy">
           </div>
           <div class="item-info">
-            <h3>Acarajé com Camarão no Prato</h3>
+            <h3>Acarajé com camarão no prato</h3>
             <p class="item-desc">Servido no prato com camarão · Mais pedido!</p>
             <span class="item-preco">R$ 12,00</span>
           </div>
@@ -129,7 +129,7 @@
           </div>
           <div class="item-info">
             <h3>Refrigerante lata</h3>
-            <p class="item-desc">Refrigerante em lata 350ml bem gelada</p>
+            <p class="item-desc">Refrigerante em lata 350 ml bem gelada</p>
             <span class="item-preco">R$ 5,00</span>
           </div>
           <div class="item-controles">
@@ -167,7 +167,7 @@
 
     <!-- RESUMO DO PEDIDO -->
     <section class="resumo-section" id="resumo">
-      <h2 class="titulo-secao">Resumo do Pedido</h2>
+      <h2 class="titulo-secao">Resumo do pedido</h2>
 
       <div class="resumo-box">
         <div id="resumo-itens">
@@ -196,18 +196,19 @@
           <div class="form-group-opcao" role="radiogroup" aria-label="Tipo de atendimento">
             <label class="opcao-radio" for="ConsumirLocal">
               <input class="form-check-input" type="radio" name="tipo_entrega" id="ConsumirLocal"
-                value="Consumir no local" checked>
+                value="Consumir no local" autocomplete="off">
               <span class="form-label">Consumir no local</span>
             </label>
             <label class="opcao-radio" for="Retirada">
-              <input class="form-check-input" type="radio" name="tipo_entrega" id="Retirada" value="Retirar no balcão">
+              <input class="form-check-input" type="radio" name="tipo_entrega" id="Retirada" value="Retirar no balcão"
+                autocomplete="off">
               <span class="form-label">Retirar no balcão</span>
             </label>
           </div>
           <p class="aviso-campo" id="erro-atendimento" role="alert" hidden></p>
         </div>
 
-        <div class="form-group mesa-section" id="secao-mesa">
+        <div class="form-group mesa-section" id="secao-mesa" hidden>
           <span class="campo-titulo">Você está em uma mesa? *</span>
           <p class="campo-ajuda">Informe para que o garçom possa levar o pedido até você.</p>
           <div class="mesa-botoes" role="group" aria-label="Tem mesa?">
@@ -231,30 +232,30 @@
           <div class="form-group-opcao form-group-pagamento" role="radiogroup" aria-label="Forma de pagamento">
             <label class="opcao-radio" for="pagamento-pix">
               <input class="form-check-input" type="radio" name="forma_pagamento" id="pagamento-pix" value="Pix"
-                checked>
+                autocomplete="off">
               <span class="form-label">Pix</span>
             </label>
             <label class="opcao-radio" for="pagamento-dinheiro">
               <input class="form-check-input" type="radio" name="forma_pagamento" id="pagamento-dinheiro"
-                value="Dinheiro">
+                value="Dinheiro" autocomplete="off">
               <span class="form-label">Dinheiro</span>
             </label>
             <label class="opcao-radio" for="pagamento-credito">
               <input class="form-check-input" type="radio" name="forma_pagamento" id="pagamento-credito"
-                value="Cartão de Crédito">
-              <span class="form-label">Cartão de Crédito</span>
+                value="Cartão de Crédito" autocomplete="off">
+              <span class="form-label">Cartão de crédito</span>
             </label>
             <label class="opcao-radio" for="pagamento-debito">
               <input class="form-check-input" type="radio" name="forma_pagamento" id="pagamento-debito"
-                value="Cartão de Débito">
-              <span class="form-label">Cartão de Débito</span>
+                value="Cartão de Débito" autocomplete="off">
+              <span class="form-label">Cartão de débito</span>
             </label>
           </div>
           <p class="aviso-campo" id="erro-pagamento" role="alert" hidden></p>
         </div>
 
         <!-- DETALHES DO PIX -->
-        <div class="form-group pagamento-section" id="secao-pix">
+        <div class="form-group pagamento-section" id="secao-pix" hidden>
           <span class="campo-titulo">Pagamento via Pix</span>
           <p class="campo-ajuda">Escaneie o QR Code com o app do seu banco ou copie a chave Pix abaixo.</p>
 
