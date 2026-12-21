@@ -1130,25 +1130,32 @@ window.addEventListener('pageshow', event => {
   if (!mesa) return;
   var numero = parseInt(mesa, 10);
   if (isNaN(numero) || numero < 1 || numero > 10) return;
-  function preencherMesa() {
-    var botoes = document.querySelectorAll('button, [role="button"], label, input[type="radio"]');
-    for (var i = 0; i < botoes.length; i++) {
-      var texto = (botoes[i].textContent || botoes[i].value || '').trim();
-      if (texto === 'Sim, tenho mesa') { botoes[i].click(); break; }
+  function clicarTexto(texto) {
+    var els = document.querySelectorAll('button, [role="button"], label, input[type="radio"]');
+    for (var i = 0; i < els.length; i++) {
+      var t = (els[i].textContent || els[i].value || '').trim();
+      if (t === texto) { els[i].click(); return true; }
     }
+    return false;
+  }
+  function preencherMesa() {
+    clicarTexto('Consumir no local');
     setTimeout(function () {
-      var campos = document.querySelectorAll('input');
-      for (var j = 0; j < campos.length; j++) {
-        var campo = campos[j];
-        var dica = (campo.placeholder || '') + ' ' + (campo.id || '') + ' ' + (campo.name || '');
-        if (/Ex\.:?\s*5|mesa/i.test(dica) && campo.type !== 'radio' && campo.type !== 'checkbox') {
-          campo.value = numero;
-          campo.dispatchEvent(new Event('input', { bubbles: true }));
-          campo.dispatchEvent(new Event('change', { bubbles: true }));
-          break;
+      clicarTexto('Sim, tenho mesa');
+      setTimeout(function () {
+        var campos = document.querySelectorAll('input');
+        for (var j = 0; j < campos.length; j++) {
+          var campo = campos[j];
+          var dica = (campo.placeholder || '') + ' ' + (campo.id || '') + ' ' + (campo.name || '');
+          if (/Ex\.:?\s*5|mesa/i.test(dica) && campo.type !== 'radio' && campo.type !== 'checkbox') {
+            campo.value = numero;
+            campo.dispatchEvent(new Event('input', { bubbles: true }));
+            campo.dispatchEvent(new Event('change', { bubbles: true }));
+            break;
+          }
         }
-      }
-    }, 100);
+      }, 150);
+    }, 150);
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () { setTimeout(preencherMesa, 300); });
