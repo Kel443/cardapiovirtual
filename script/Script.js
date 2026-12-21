@@ -125,7 +125,75 @@ function alterarQtd(btn, diff) {
   subtotalEl.textContent = formatarReais(preco * qtd);
   card.classList.toggle('selecionado', qtd > 0);
 
+  limparAvisosPedido();
   atualizarResumo();
+}
+
+/**
+ * Remove todos os avisos de validação e destaques de erro do DOM.
+ */
+function limparAvisosPedido() {
+  const avisoPedido = document.getElementById('aviso-pedido');
+  const avisoTexto = document.getElementById('aviso-pedido-texto');
+  if (avisoPedido) {
+    avisoPedido.hidden = true;
+    avisoPedido.className = 'aviso-pedido';
+  }
+  if (avisoTexto) {
+    avisoTexto.textContent = '';
+  }
+
+  document.querySelectorAll('.aviso-campo').forEach(el => {
+    el.hidden = true;
+    el.textContent = '';
+  });
+
+  document.querySelectorAll('.campo-invalido').forEach(el => {
+    el.classList.remove('campo-invalido');
+  });
+}
+
+/**
+ * Exibe um aviso de erro ou confirmação diretamente no DOM do site.
+ * @param {string} mensagem
+ * @param {{ tipo?: 'erro'|'sucesso', campoErroId?: string|null, alvoFoco?: HTMLElement|null, destacarElemento?: HTMLElement|null }} [opcoes]
+ */
+function exibirAvisoPedido(mensagem, opcoes = {}) {
+  const {
+    tipo = 'erro',
+    campoErroId = null,
+    alvoFoco = null,
+    destacarElemento = null
+  } = opcoes;
+
+  limparAvisosPedido();
+
+  const avisoPedido = document.getElementById('aviso-pedido');
+  const avisoTexto = document.getElementById('aviso-pedido-texto');
+  if (avisoPedido && avisoTexto) {
+    avisoTexto.textContent = mensagem;
+    avisoPedido.className = `aviso-pedido ${tipo}`;
+    avisoPedido.hidden = false;
+  }
+
+  if (campoErroId) {
+    const campoErro = document.getElementById(campoErroId);
+    if (campoErro) {
+      campoErro.textContent = mensagem;
+      campoErro.hidden = false;
+    }
+  }
+
+  if (destacarElemento) {
+    destacarElemento.classList.add('campo-invalido');
+  }
+
+  if (alvoFoco && typeof alvoFoco.focus === 'function') {
+    alvoFoco.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    alvoFoco.focus({ preventScroll: true });
+  } else if (avisoPedido) {
+    avisoPedido.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
 }
 
 /**
@@ -487,9 +555,14 @@ function atualizarResumo() {
  * Valida os dados, monta a mensagem e abre o WhatsApp para enviar o pedido.
  */
 function enviarPedido() {
+  limparAvisosPedido();
+
   const { itens, total } = coletarItensSelecionados();
   if (itens.length === 0) {
-    alert('Selecione pelo menos um item antes de enviar o pedido!');
+    exibirAvisoPedido('Selecione pelo menos um item antes de enviar o pedido!', {
+      campoErroId: 'erro-itens',
+      destacarElemento: document.querySelector('.resumo-box')
+    });
     return;
   }
 
@@ -498,29 +571,43 @@ function enviarPedido() {
   const obs = document.getElementById('obs').value.trim();
 
   if (!nome) {
-    alert('Por favor, informe seu nome.');
-    nomeInput.focus();
+    exibirAvisoPedido('Por favor, informe seu nome.', {
+      campoErroId: 'erro-nome',
+      alvoFoco: nomeInput,
+      destacarElemento: nomeInput
+    });
     return;
   }
 
   const { tipoEntrega, numeroMesa } = obterDetalhesAtendimento();
   if (!tipoEntrega) {
-    alert('Por favor, selecione como deseja receber o pedido.');
+    exibirAvisoPedido('Por favor, selecione como deseja receber o pedido.', {
+      campoErroId: 'erro-atendimento',
+      alvoFoco: document.getElementById('ConsumirLocal'),
+      destacarElemento: document.querySelector('[aria-label="Tipo de atendimento"]')
+    });
     return;
   }
 
   if (tipoEntrega === 'Consumir no local') {
     if (temMesa === null) {
-      alert('Por favor, informe se você está em uma mesa (Sim ou Não).');
-      document.getElementById('btn-mesa-sim').focus();
+      exibirAvisoPedido('Por favor, informe se você está em uma mesa (Sim ou Não).', {
+        campoErroId: 'erro-mesa',
+        alvoFoco: document.getElementById('btn-mesa-sim'),
+        destacarElemento: document.getElementById('secao-mesa')
+      });
       return;
     }
 
     if (temMesa === 'sim') {
       const mesaInt = parseInt(numeroMesa, 10);
       if (!numeroMesa || Number.isNaN(mesaInt) || mesaInt <= 0) {
-        alert('Por favor, informe a numeração da mesa para o garçom entregar o pedido.');
-        document.getElementById('numero-mesa').focus();
+        const inputMesa = document.getElementById('numero-mesa');
+        exibirAvisoPedido('Por favor, informe a numeração da mesa para o garçom entregar o pedido.', {
+          campoErroId: 'erro-mesa',
+          alvoFoco: inputMesa,
+          destacarElemento: inputMesa
+        });
         return;
       }
     }
@@ -528,27 +615,41 @@ function enviarPedido() {
 
   const pagamento = obterDetalhesPagamento(total);
   if (!pagamento.formaPagamento) {
-    alert('Por favor, selecione a forma de pagamento (PIX, Dinheiro ou Cartão).');
+    exibirAvisoPedido('Por favor, selecione a forma de pagamento (PIX, Dinheiro ou Cartão).', {
+      campoErroId: 'erro-pagamento',
+      alvoFoco: document.getElementById('pagamento-pix'),
+      destacarElemento: document.querySelector('[aria-label="Forma de pagamento"]')
+    });
     return;
   }
 
   if (pagamento.formaPagamento === 'Dinheiro') {
     if (pagamento.precisaTroco === null) {
-      alert('Por favor, informe se vai precisar de troco (Sim ou Não).');
-      document.getElementById('btn-troco-sim').focus();
+      exibirAvisoPedido('Por favor, informe se vai precisar de troco (Sim ou Não).', {
+        campoErroId: 'erro-dinheiro',
+        alvoFoco: document.getElementById('btn-troco-sim'),
+        destacarElemento: document.getElementById('secao-dinheiro')
+      });
       return;
     }
 
     if (pagamento.precisaTroco === 'sim') {
+      const inputDinheiro = document.getElementById('valor-pago-dinheiro');
       if (pagamento.valorPago === null || pagamento.valorPago <= 0) {
-        alert('Por favor, informe quanto vai pagar em dinheiro para calcularmos o troco.');
-        document.getElementById('valor-pago-dinheiro').focus();
+        exibirAvisoPedido('Por favor, informe quanto vai pagar em dinheiro para calcularmos o troco.', {
+          campoErroId: 'erro-dinheiro',
+          alvoFoco: inputDinheiro,
+          destacarElemento: inputDinheiro
+        });
         return;
       }
 
       if (!pagamento.valorSuficiente) {
-        alert('O valor em dinheiro informado é menor que o total do pedido.');
-        document.getElementById('valor-pago-dinheiro').focus();
+        exibirAvisoPedido('O valor em dinheiro informado é menor que o total do pedido.', {
+          campoErroId: 'erro-dinheiro',
+          alvoFoco: inputDinheiro,
+          destacarElemento: inputDinheiro
+        });
         return;
       }
     }
@@ -604,6 +705,10 @@ function enviarPedido() {
   const numero = '557481398197'; // 55 (Brasil) + DDD + número sem traço/espaço
   const urlWhatsApp = `https://wa.me/${numero}?text=${encodeURIComponent(msg)}`;
 
+  exibirAvisoPedido('Pedido pronto! Abrindo o WhatsApp para enviar seu pedido.', {
+    tipo: 'sucesso'
+  });
+
   window.open(urlWhatsApp, '_blank');
 }
 
@@ -611,9 +716,22 @@ function enviarPedido() {
  * Inicializa os eventos da página quando o DOM estiver pronto.
  */
 function inicializarCardapio() {
+  const inputNome = document.getElementById('nome');
+  if (inputNome) {
+    inputNome.addEventListener('input', limparAvisosPedido);
+  }
+
+  const btnFecharAviso = document.getElementById('btn-fechar-aviso');
+  if (btnFecharAviso) {
+    btnFecharAviso.addEventListener('click', limparAvisosPedido);
+  }
+
   const radiosEntrega = document.querySelectorAll('input[name="tipo_entrega"]');
   radiosEntrega.forEach(radio => {
-    radio.addEventListener('change', atualizarVisibilidadeMesa);
+    radio.addEventListener('change', () => {
+      limparAvisosPedido();
+      atualizarVisibilidadeMesa();
+    });
   });
 
   const btnMesaSim = document.getElementById('btn-mesa-sim');
@@ -621,20 +739,32 @@ function inicializarCardapio() {
   const inputMesa = document.getElementById('numero-mesa');
 
   if (btnMesaSim) {
-    btnMesaSim.addEventListener('click', () => definirEstadoMesa('sim'));
+    btnMesaSim.addEventListener('click', () => {
+      limparAvisosPedido();
+      definirEstadoMesa('sim');
+    });
   }
 
   if (btnMesaNao) {
-    btnMesaNao.addEventListener('click', () => definirEstadoMesa('nao'));
+    btnMesaNao.addEventListener('click', () => {
+      limparAvisosPedido();
+      definirEstadoMesa('nao');
+    });
   }
 
   if (inputMesa) {
-    inputMesa.addEventListener('input', atualizarResumo);
+    inputMesa.addEventListener('input', () => {
+      limparAvisosPedido();
+      atualizarResumo();
+    });
   }
 
   const radiosPagamento = document.querySelectorAll('input[name="forma_pagamento"]');
   radiosPagamento.forEach(radio => {
-    radio.addEventListener('change', atualizarVisibilidadePagamento);
+    radio.addEventListener('change', () => {
+      limparAvisosPedido();
+      atualizarVisibilidadePagamento();
+    });
   });
 
   const btnCopiarPix = document.getElementById('btn-copiar-pix');
@@ -647,15 +777,24 @@ function inicializarCardapio() {
   const inputDinheiro = document.getElementById('valor-pago-dinheiro');
 
   if (btnTrocoSim) {
-    btnTrocoSim.addEventListener('click', () => definirEstadoTroco('sim'));
+    btnTrocoSim.addEventListener('click', () => {
+      limparAvisosPedido();
+      definirEstadoTroco('sim');
+    });
   }
 
   if (btnTrocoNao) {
-    btnTrocoNao.addEventListener('click', () => definirEstadoTroco('nao'));
+    btnTrocoNao.addEventListener('click', () => {
+      limparAvisosPedido();
+      definirEstadoTroco('nao');
+    });
   }
 
   if (inputDinheiro) {
-    inputDinheiro.addEventListener('input', atualizarResumo);
+    inputDinheiro.addEventListener('input', () => {
+      limparAvisosPedido();
+      atualizarResumo();
+    });
     inputDinheiro.addEventListener('blur', formatarCampoDinheiroAoSair);
   }
 
